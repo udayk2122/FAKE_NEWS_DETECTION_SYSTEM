@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3" data-aos="fade-down">
+        <h2 class="text-light fw-bold"><i class="fa-solid fa-chart-line text-primary me-2"></i>Analysis Dashboard</h2>
+        <span class="badge bg-secondary text-dark px-3 py-2 rounded-pill"><i class="fa-solid fa-user me-1"></i> {{ current_user.username }}</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5" data-aos="fade-right">
+            <div class="glass-card p-4">
+                <h5 class="text-light fw-bold mb-3"><i class="fa-solid fa-magnifying-glass me-2"></i>New Scan</h5>
+                <form method="POST" action="{{ url_for('dashboard') }}" enctype="multipart/form-data">
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Article Content / News Text</label>
+                        <textarea name="text_content" rows="6" class="form-control bg-dark text-light border-secondary shadow-none" placeholder="Paste the news article text here..."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted small">Image Evidence (Optional)</label>
+                        <input type="file" name="image_file" accept="image/*" class="form-control bg-dark text-light border-secondary shadow-none">
+                    </div>
+
+                    <button type="submit" class="btn btn-glow w-100 py-2 fw-bold" onclick="this.innerHTML='<i class=\'fa-solid fa-spinner fa-spin\'></i> Analyzing...'">Analyze Content</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7" data-aos="fade-left">
+            
+            {% if result %}
+            <div class="glass-card p-4 mb-4 border-{{ 'danger' if 'FAKE' in result.overall_verdict else 'success' }}">
+                <h4 class="fw-bold mb-3 
+                    {% if 'FAKE' in result.overall_verdict %}text-danger{% else %}text-success{% endif %}">
+                    <i class="fa-solid fa-{{ 'triangle-exclamation' if 'FAKE' in result.overall_verdict else 'circle-check' }} me-2"></i>
+                    Verdict: {{ result.overall_verdict }}
+                </h4>
+                
+                <div class="row g-3">
+                    {% if result.text_result %}
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark rounded border border-secondary">
+                            <p class="text-muted small mb-1"><i class="fa-solid fa-align-left me-1"></i>Text Analysis</p>
+                            <h6 class="text-light mb-0">{{ result.text_result }}</h6>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if result.image_result %}
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark rounded border border-secondary">
+                            <p class="text-muted small mb-1"><i class="fa-solid fa-image me-1"></i>Image Forensics</p>
+                            <h6 class="text-light mb-0">{{ result.image_result }}</h6>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="glass-card p-4">
+                <h5 class="text-light fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Scans</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-borderless align-middle mb-0">
+                        <thead class="border-bottom border-secondary">
+                            <tr>
+                                <th class="text-muted small">Date</th>
+                                <th class="text-muted small">Input Snippet</th>
+                                <th class="text-muted small">Verdict</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in history %}
+                            <tr>
+                                <td class="text-light small">{{ item.date_posted.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td class="text-light small text-truncate" style="max-width: 150px;">
+                                    {{ item.text_content[:30] if item.text_content else 'Image only' }}...
+                                </td>
+                                <td>
+                                    {% if 'FAKE' in item.overall_verdict %}
+                                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger rounded-pill px-2">Fake</span>
+                                    {% else %}
+                                        <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2">Real</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted small py-4">No analysis history yet. Run your first scan!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

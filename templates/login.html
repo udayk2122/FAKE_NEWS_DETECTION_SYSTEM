@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container d-flex justify-content-center align-items-center min-vh-75 mt-5">
+    <div class="glass-card p-5 w-100" style="max-width: 500px;" data-aos="zoom-in">
+        <div class="text-center mb-4">
+            <i class="fa-solid fa-right-to-bracket fa-3x text-gradient mb-3"></i>
+            <h2 class="text-light fw-bold">Welcome Back</h2>
+            <p class="text-muted small">Log in to access your dashboard and history.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3">
+                <label class="form-label text-light small">Email Address</label>
+                <input type="email" name="email" class="form-control bg-dark text-light border-secondary shadow-none" required>
+            </div>
+            <div class="mb-4">
+                <div class="d-flex justify-content-between">
+                    <label class="form-label text-light small">Password</label>
+                    <a href="{{ url_for('forgot_password') }}" class="small text-secondary text-decoration-none">Forgot?</a>
+                </div>
+                <input type="password" name="password" class="form-control bg-dark text-light border-secondary shadow-none" required>
+            </div>
+            <button type="submit" class="btn btn-glow w-100 rounded-pill py-2 fw-bold">Log In</button>
+        </form>
+        
+        <div class="text-center mt-4">
+            <p class="text-muted small">New here? <a href="{{ url_for('register') }}" class="text-secondary text-decoration-none fw-bold">Create an account</a></p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

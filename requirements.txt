@@ -1,0 +1,10 @@
+Flask
+torch
+torchvision
+transformers
+Pillow
+Werkzeug
+Flask-SQLAlchemy
+Flask-Login
+Flask-Bcrypt
+Flask-Mail
